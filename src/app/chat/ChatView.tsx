@@ -3,6 +3,7 @@ import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { registerFcm } from '@/lib/fcm'
+import { startSessionBridge } from '@/lib/session-bridge'
 import { useMessages } from '@/hooks/useMessages'
 import { MessageBubble } from '@/components/MessageBubble'
 import { MessageInput } from '@/components/MessageInput'
@@ -11,8 +12,11 @@ export function ChatView({ userId }: { userId: string }) {
   const { messages, loading, bottomRef, deleteMessage, editMessage } = useMessages()
   const router = useRouter()
 
-  // Registra le push native FCM (no-op nel browser)
-  useEffect(() => { registerFcm().catch(() => {}) }, [])
+  // Registra le push native FCM + salva i token per la risposta inline (no-op nel browser)
+  useEffect(() => {
+    registerFcm().catch(() => {})
+    startSessionBridge().catch(() => {})
+  }, [])
 
   const handleLogout = async () => {
     const supabase = createClient()
