@@ -1,0 +1,15 @@
+.env.local
+.env*.local
+.next/
+node_modules/
+out/
+.claude/
+package-lock.json
+
+# Capacitor / Android build artifacts
+android/app/build/
+android/build/
+android/.gradle/
+android/local.properties
+android/app/release/
+*.keystore
