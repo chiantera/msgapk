@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">msg</string>
+    <string name="title_activity_main">msg</string>
+    <string name="package_name">app.afmsg.msg</string>
+    <string name="custom_url_scheme">app.afmsg.msg</string>
+</resources>

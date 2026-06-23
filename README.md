@@ -1,45 +1,66 @@
-# msg — APK Android
+# msg — App Android
 
-App Android di **msg** (PWA impacchettata come TWA, Trusted Web Activity).
-Apre `https://afmsg.netlify.app/chat` a schermo intero.
+Due modi di impacchettare la PWA **msg** come app Android. Entrambe parlano con
+lo stesso backend Supabase (login, messaggi, foto, vocali, realtime).
 
-| File | Cosa è |
-|---|---|
-| `msg.apk` | APK firmato, da installare sul telefono |
-| `msg.aab` | Android App Bundle (solo per eventuale pubblicazione sul Play Store) |
-| `.well-known/assetlinks.json` | Digital Asset Links (vedi sotto) |
+| APK | Tecnologia | Dipende da Netlify? |
+|---|---|---|
+| **`releases/msg.apk`** | **Capacitor** — frontend bundlato dentro l'APK | ❌ No, autocontenuta |
+| `releases/msg-twa.apk` | TWA — guscio che apre afmsg.netlify.app | ✅ Sì |
+
+👉 **Usa `releases/msg.apk`** (Capacitor): contiene il frontend al suo interno e
+si connette direttamente a Supabase, quindi **non serve più Netlify**.
+Internet serve comunque per raggiungere Supabase (è un'app di messaggistica).
 
 ## Installazione
 
-1. Trasferisci `msg.apk` sul telefono (download diretto, Drive, ecc.)
-2. Aprilo → Android avvisa "app da origine sconosciuta": consenti l'installazione
+1. Trasferisci `releases/msg.apk` sul telefono
+2. Aprilo → consenti l'installazione da origine sconosciuta
 3. Apri l'app **msg**
 
 ## ⚠️ Permessi da concedere
 
-Al primo utilizzo l'app chiederà alcuni permessi tramite le finestre di sistema/Chrome.
-**Vanno tutti concessi**, altrimenti le relative funzioni non funzionano:
+Al primo avvio l'app chiede i permessi di sistema. **Concedili tutti:**
 
-| Permesso | Serve per | Quando viene chiesto |
-|---|---|---|
-| 🔔 **Notifiche** | Ricevere le push dei messaggi | Al primo accesso |
-| 🎤 **Microfono** | Registrare i messaggi vocali | Al primo tap su 🎤 |
-| 📷 **Fotocamera** | Scattare foto da inviare | Al primo tap su 📸 |
-| 🔈 **Audio / Altoparlante** | Riprodurre i vocali ricevuti | Nessun permesso esplicito — basta alzare il volume |
+| Permesso | Serve per |
+|---|---|
+| 🎤 **Microfono** | Registrare i messaggi vocali |
+| 📷 **Fotocamera** | Scattare foto da inviare |
+| 🔔 **Notifiche** | (vedi limitazione sotto) |
+| 🔈 **Audio / Altoparlante** | Riprodurre i vocali — nessun permesso, solo volume |
 
-Se per errore neghi un permesso: **Impostazioni Android → App → msg → Autorizzazioni** e abilitalo manualmente.
+Se neghi per errore: **Impostazioni Android → App → msg → Autorizzazioni**.
 
-## Digital Asset Links (schermo intero senza barra)
+## Limitazione nota: push notification
 
-Perché l'app si apra **senza la barra dell'indirizzo di Chrome** in alto, il sito
-deve servire il file `.well-known/assetlinks.json` qui incluso.
+Le push (Web Push) **non funzionano** nella WebView di Capacitor: richiedono
+un'integrazione **FCM (Firebase)** con `@capacitor/push-notifications`, da fare
+come passo successivo. Tutto il resto (testo, foto, vocali, realtime, login
+persistente) funziona offline-from-Netlify, direttamente con Supabase.
 
-Va copiato nella web app in `public/.well-known/assetlinks.json` e deployato, così
-diventa raggiungibile a `https://afmsg.netlify.app/.well-known/assetlinks.json`.
-Finché non è online l'app funziona comunque, ma mostra la barra Chrome in cima.
+## Sviluppo / rebuild
 
-- **Package name:** `app.netlify.afmsg.twa`
+```bash
+pnpm install
+./node_modules/.bin/next build      # genera out/ (export statico)
+npx cap sync android                # copia out/ in android/
+cd android && ./gradlew assembleRelease
+# poi zipalign + apksigner con la keystore (vedi sotto)
+```
+
+Variabili in `.env.local` (non versionato): `NEXT_PUBLIC_SUPABASE_URL`,
+`NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`.
+
+## Firma
+
+Entrambi gli APK sono firmati con la stessa chiave (identità condivisa):
+
+- **App ID Capacitor:** `app.afmsg.msg`
+- **App ID TWA:** `app.netlify.afmsg.twa`
 - **SHA-256:** `A2:A2:C7:47:2F:BD:1B:B1:B6:21:DD:71:A8:55:4C:FE:91:C6:D0:25:9A:95:E9:BF:92:F1:1F:09:FE:ED:FE:38`
 
-> La chiave di firma (`android.keystore`) **non** è in questo repo. Conservala al
-> sicuro: serve per firmare gli aggiornamenti futuri dell'APK con la stessa identità.
+> La keystore (`android.keystore`, password nota) **non** è nel repo. Va conservata
+> per firmare gli aggiornamenti con la stessa identità.
+
+`.well-known/assetlinks.json` serve solo alla variante TWA (per lo schermo intero);
+la variante Capacitor non ne ha bisogno.
