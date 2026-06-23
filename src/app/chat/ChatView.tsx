@@ -1,6 +1,8 @@
 'use client'
+import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
+import { registerFcm } from '@/lib/fcm'
 import { useMessages } from '@/hooks/useMessages'
 import { MessageBubble } from '@/components/MessageBubble'
 import { MessageInput } from '@/components/MessageInput'
@@ -8,6 +10,9 @@ import { MessageInput } from '@/components/MessageInput'
 export function ChatView({ userId }: { userId: string }) {
   const { messages, loading, bottomRef, deleteMessage, editMessage } = useMessages()
   const router = useRouter()
+
+  // Registra le push native FCM (no-op nel browser)
+  useEffect(() => { registerFcm().catch(() => {}) }, [])
 
   const handleLogout = async () => {
     const supabase = createClient()

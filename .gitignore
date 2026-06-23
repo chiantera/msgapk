@@ -13,3 +13,9 @@ android/.gradle/
 android/local.properties
 android/app/release/
 *.keystore
+
+# Firebase secrets (non versionare)
+android/app/google-services.json
+*service-account*.json
+service-account*.json
+*.idsig

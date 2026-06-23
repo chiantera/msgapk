@@ -31,12 +31,15 @@ Al primo avvio l'app chiede i permessi di sistema. **Concedili tutti:**
 
 Se neghi per errore: **Impostazioni Android → App → msg → Autorizzazioni**.
 
-## Limitazione nota: push notification
+## Push notification (FCM)
 
-Le push (Web Push) **non funzionano** nella WebView di Capacitor: richiedono
-un'integrazione **FCM (Firebase)** con `@capacitor/push-notifications`, da fare
-come passo successivo. Tutto il resto (testo, foto, vocali, realtime, login
-persistente) funziona offline-from-Netlify, direttamente con Supabase.
+Le push native usano **FCM** (`@capacitor/push-notifications`). Il codice è già
+integrato: registrazione del token in `profiles.fcm_token` e invio dalla Edge
+Function `send-push`. Per attivarle servono due file dal tuo account Firebase —
+istruzioni in **[FIREBASE_SETUP.md](FIREBASE_SETUP.md)**.
+
+Finché non completi quel setup, le push restano inattive ma **tutto il resto**
+(testo, foto, vocali, realtime, login persistente) funziona, diretto con Supabase.
 
 ## Sviluppo / rebuild
 
